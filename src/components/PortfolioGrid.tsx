@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { safeExternalUrl } from "@/lib/utils";
 import ProjectArtwork from "./ProjectArtwork";
 
 type Project = {
@@ -15,6 +16,7 @@ type Project = {
   description: string | null;
   summary: string | null;
   cover_image: string | null;
+  live_url: string | null;
  portfolio_sort_order: number;
   show_coming_soon: boolean;
 };
@@ -35,7 +37,7 @@ export default function PortfolioGrid() {
         const { data, error } = await supabase
           .from("projects")
           .select(
-  "id, title, slug, category, description, summary, cover_image, portfolio_sort_order, show_coming_soon"
+  "id, title, slug, category, description, summary, cover_image, live_url, portfolio_sort_order, show_coming_soon"
 )
           .eq("published", true)
          .order("portfolio_sort_order", { ascending: true });
@@ -137,7 +139,10 @@ export default function PortfolioGrid() {
       </div>
 
       <div className="portfolio-results">
-        {filteredProjects.map((project, index) => (
+        {filteredProjects.map((project, index) => {
+          const liveUrl = safeExternalUrl(project.live_url);
+
+          return (
           <div className="portfolio-result-card" key={project.id}>
             <Link
               href={`/work/${project.slug}`}
@@ -211,15 +216,29 @@ export default function PortfolioGrid() {
               </div>
             </Link>
 
-            {project.show_coming_soon && (
+            {project.show_coming_soon ? (
               <div className="portfolio-live-action">
                 <span className="portfolio-live-button">
+                  <span className="portfolio-live-dot" />
                   <span>COMING SOON</span>
                 </span>
               </div>
-            )}
+            ) : liveUrl ? (
+              <div className="portfolio-live-action">
+                <a
+                  className="portfolio-live-button"
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="portfolio-live-dot" />
+                  <span>VISIT LIVE SITE</span>
+                </a>
+              </div>
+            ) : null}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {filteredProjects.length === 0 && (

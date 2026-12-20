@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { safeExternalUrl } from "@/lib/utils";
 import Reveal from "./Reveal";
 import ProjectArtwork from "./ProjectArtwork";
 
@@ -16,29 +17,10 @@ type Project = {
   description: string | null;
   summary: string | null;
   cover_image: string | null;
+  live_url: string | null;
 
   home_sort_order: number;
 };
-
-function getWebsiteUrl(url: string | null): string | null {
-  if (!url || !url.trim()) return null;
-
-  const cleanedUrl = /^https?:\/\//i.test(url.trim())
-    ? url.trim()
-    : `https://${url.trim()}`;
-
-  try {
-    const parsedUrl = new URL(cleanedUrl);
-
-    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-      return null;
-    }
-
-    return parsedUrl.href;
-  } catch {
-    return null;
-  }
-}
 
 export default function ProjectGrid({
   limit,
@@ -60,7 +42,7 @@ export default function ProjectGrid({
         const { data, error } = await supabase
           .from("projects")
           .select(
-  "id, title, slug, category, description, summary, cover_image, home_sort_order"
+  "id, title, slug, category, description, summary, cover_image, live_url, home_sort_order"
 )
           .eq("published", true)
           .eq("featured", true)
@@ -108,7 +90,7 @@ export default function ProjectGrid({
   return (
     <div className="project-grid--fraxbit">
       {visibleProjects.map((project, index) => {
-        
+        const liveUrl = safeExternalUrl(project.live_url);
 
         return (
           <Reveal
@@ -178,6 +160,17 @@ export default function ProjectGrid({
                 </div>
               </Link>
 
+              {liveUrl && (
+                <a
+                  className="portfolio-live-button"
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="portfolio-live-dot" />
+                  <span>VISIT LIVE SITE</span>
+                </a>
+              )}
 
             </div>
           </Reveal>

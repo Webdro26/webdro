@@ -14,6 +14,7 @@ import {
 
 import { createClient } from "@/lib/supabase/server";
 import { projects } from "@/lib/content";
+import { safeExternalUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +82,9 @@ async function getProject(slug: string) {
     const supabase = await createClient();
 
     if (!supabase) {
-      return fallback ? { ...fallback, showComingSoon: false } : null;
+      return fallback
+        ? { ...fallback, showComingSoon: false, liveUrl: "" }
+        : null;
     }
 
     const { data, error } = await supabase
@@ -107,6 +110,10 @@ async function getProject(slug: string) {
 
     return {
       showComingSoon: data?.show_coming_soon === true,
+      liveUrl:
+        safeExternalUrl(
+          typeof row.live_url === "string" ? row.live_url : null
+        ) ?? "",
       title: cleanString(row.title, fallback?.title ?? ""),
       slug: cleanString(row.slug, fallback?.slug ?? slug),
       category: cleanString(row.category, fallback?.category ?? ""),
@@ -146,7 +153,9 @@ async function getProject(slug: string) {
     };
   } catch (error) {
     console.error("Unable to load project:", error);
-    return fallback ? { ...fallback, showComingSoon: false } : null;
+    return fallback
+      ? { ...fallback, showComingSoon: false, liveUrl: "" }
+      : null;
   }
 }
 
@@ -213,6 +222,19 @@ export default async function ProjectDetail({ params }: PageProps) {
           </h1>
 
           <p>{project.intro}</p>
+
+          {project.liveUrl && (
+            <a
+              className="case-live-link"
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="portfolio-live-dot" />
+              VISIT LIVE SITE
+              <ArrowUpRight size={15} />
+            </a>
+          )}
         </div>
 
         <div className="case-glance">

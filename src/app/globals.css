@@ -1543,6 +1543,9 @@ pointer-events: none;
 .case-topline { display:flex; justify-content:space-between; align-items:center; min-height:42px; }
 .case-back { display:inline-flex; align-items:center; gap:10px; color:#a6a6a8; font-size:12px; transition:color .25s; }
 .case-back:hover { color:#fff; }
+.case-live-link { display:inline-flex; align-items:center; gap:10px; margin-top:26px; padding:13px 21px; border:1px solid #b4b5ed; border-radius:50px; background:#b4b5ed; color:#101010; font-size:11px; font-weight:700; letter-spacing:1px; transition:transform .3s ease,background .3s ease,color .3s ease; }
+.case-live-link:hover { transform:translateY(-3px); background:transparent; color:#b4b5ed; }
+.case-live-link:hover .portfolio-live-dot { background:#b4b5ed; }
 .case-type,.case-section-label,.case-index { font:10px/1.4 var(--font-mono, monospace); letter-spacing:1.5px; color:#858589; }
 .case-type { display:flex; align-items:center; gap:10px; }
 .case-type i,.case-section-label i { width:7px; height:7px; border-radius:50%; background:var(--accent,#b4b5ed); display:inline-block; }
